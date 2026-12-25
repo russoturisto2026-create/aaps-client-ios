@@ -1,0 +1,97 @@
+name: AAPSClient unsigned build
+
+# Takes AAPSClient for iPhone straight from nightscout/AndroidAPS, without any changes,
+# and keeps it as an unsigned .ipa file. The file is signed later on the user's own computer.
+
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/build.yml']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release tag of nightscout/AndroidAPS'
+        default: '4.0.1'
+
+permissions:
+  contents: read
+
+env:
+  AAPS_VERSION: ${{ inputs.version || '4.0.1' }}
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 120
+    steps:
+      - name: Get the AAPS source
+        uses: actions/checkout@v5
+        with:
+          repository: nightscout/AndroidAPS
+          ref: refs/tags/${{ env.AAPS_VERSION }}
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Set up JDK
+        uses: actions/setup-java@v5
+        with:
+          java-version: '21'
+          distribution: temurin
+
+      - name: Cache Kotlin/Native
+        uses: actions/cache@v4
+        with:
+          path: ~/.konan
+          key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
+
+      - name: Show the versions
+        run: |
+          git log -1 --format='%H %ci %s'
+          xcodebuild -version
+          /usr/libexec/java_home -v 21
+
+      - name: Build the app, unsigned
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project ios/app/AAPSClient.xcodeproj \
+            -scheme AAPSClient \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/dd" \
+            COMPILER_INDEX_STORE_ENABLE=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            > "$RUNNER_TEMP/build.log" 2>&1 || { rc=$?; tail -n 150 "$RUNNER_TEMP/build.log"; exit $rc; }
+          tail -n 5 "$RUNNER_TEMP/build.log"
+
+      - name: Pack the .ipa file
+        run: |
+          set -e
+          app="$RUNNER_TEMP/dd/Build/Products/Release-iphoneos/AAPSClient.app"
+          test -d "$app"
+          file "$app/AAPSClient" | tee /dev/stderr | grep -q arm64
+          for k in CFBundleIdentifier CFBundleShortVersionString CFBundleVersion MinimumOSVersion; do
+            echo "$k: $(/usr/libexec/PlistBuddy -c "Print $k" "$app/Info.plist")"
+          done
+          mkdir -p "$RUNNER_TEMP/ipa/Payload"
+          cp -R "$app" "$RUNNER_TEMP/ipa/Payload/"
+          (cd "$RUNNER_TEMP/ipa" && zip -qry "$RUNNER_TEMP/AAPSClient-$AAPS_VERSION-unsigned.ipa" Payload)
+          ls -l "$RUNNER_TEMP"/*.ipa
+
+      - name: Keep the .ipa file
+        uses: actions/upload-artifact@v4
+        with:
+          name: AAPSClient-${{ env.AAPS_VERSION }}-unsigned
+          path: ${{ runner.temp }}/*.ipa
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Keep the build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: ${{ runner.temp }}/build.log
+          retention-days: 7
