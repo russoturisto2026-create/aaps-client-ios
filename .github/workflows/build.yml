@@ -22,7 +22,13 @@ env:
 jobs:
   build:
     runs-on: macos-latest
-    timeout-minutes: 120
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        # The last link step needs more memory than the free runner has. "optimized" gives it a
+        # bigger limit, "plain" leaves out the heavy optimization, which needs much less.
+        variant: [optimized, plain]
     steps:
       - name: Get the AAPS source
         uses: actions/checkout@v5
@@ -44,8 +50,39 @@ jobs:
           path: ~/.konan
           key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
 
+      - name: Set the memory limits and the variant
+        run: |
+          mkdir -p ~/.gradle/init.d
+          {
+            echo "org.gradle.jvmargs=-Xmx12g -XX:+UseParallelGC -Xss4m"
+            echo "org.gradle.workers.max=2"
+          } >> ~/.gradle/gradle.properties
+          if [ "${{ matrix.variant }}" = plain ]; then
+            cat > ~/.gradle/init.d/plain.gradle <<'G'
+          allprojects { p ->
+            if (p.path == ':ios:shell') {
+              p.plugins.withId('org.jetbrains.kotlin.multiplatform') {
+                p.extensions.getByName('kotlin').targets.matching { it.name == 'iosArm64' }.all { t ->
+                  t.binaries.all { it.optimized = false }
+                }
+              }
+              p.afterEvaluate {
+                p.extensions.getByName('kotlin').targets.getByName('iosArm64').binaries.each {
+                  println "variant check: ${it.name} optimized=${it.optimized}"
+                }
+              }
+            }
+          }
+          G
+            ./gradlew --console=plain --no-daemon :ios:shell:help > "$RUNNER_TEMP/check.log" 2>&1 || { tail -n 60 "$RUNNER_TEMP/check.log"; exit 1; }
+            grep "variant check: releaseFramework optimized=false" "$RUNNER_TEMP/check.log"
+          fi
+          # Release 4.0.1 has an old fallback version in the Xcode project, so name it here.
+          printf 'AAPS_MARKETING_VERSION = %s\nAAPS_BUILD_NUMBER = %s\n' "$AAPS_VERSION" "$GITHUB_RUN_NUMBER" > ios/app/Version.xcconfig
+
       - name: Show the versions
         run: |
+          sysctl -n hw.memsize hw.ncpu
           git log -1 --format='%H %ci %s'
           xcodebuild -version
           /usr/libexec/java_home -v 21
@@ -77,13 +114,13 @@ jobs:
           done
           mkdir -p "$RUNNER_TEMP/ipa/Payload"
           cp -R "$app" "$RUNNER_TEMP/ipa/Payload/"
-          (cd "$RUNNER_TEMP/ipa" && zip -qry "$RUNNER_TEMP/AAPSClient-$AAPS_VERSION-unsigned.ipa" Payload)
+          (cd "$RUNNER_TEMP/ipa" && zip -qry "$RUNNER_TEMP/AAPSClient-$AAPS_VERSION-${{ matrix.variant }}-unsigned.ipa" Payload)
           ls -l "$RUNNER_TEMP"/*.ipa
 
       - name: Keep the .ipa file
         uses: actions/upload-artifact@v4
         with:
-          name: AAPSClient-${{ env.AAPS_VERSION }}-unsigned
+          name: AAPSClient-${{ env.AAPS_VERSION }}-${{ matrix.variant }}-unsigned
           path: ${{ runner.temp }}/*.ipa
           if-no-files-found: error
           retention-days: 30
@@ -92,6 +129,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: build-log
+          name: build-log-${{ matrix.variant }}
           path: ${{ runner.temp }}/build.log
           retention-days: 7
