@@ -56,6 +56,12 @@ jobs:
           done
           plutil -lint ios/app/AAPSClient.xcodeproj/project.pbxproj ios/app/Shared/Info.plist
           xcrun --sdk iphoneos swiftc -typecheck -target arm64-apple-ios17.0 ios/app/Shared/BackgroundKeepAlive.swift
+          # AAPS refuses to build a release with uncommitted changes, so the patch becomes a commit
+          # on top of the release. The app then names this commit and not the one of the release.
+          git add -A
+          git -c user.name="aaps-client-ios" -c user.email="actions@users.noreply.github.com" \
+            commit -q -m "Patches of $GITHUB_REPOSITORY"
+          test -z "$(git status --porcelain)"
 
       - name: Set up JDK
         uses: actions/setup-java@v5
