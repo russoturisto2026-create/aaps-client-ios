@@ -1,17 +1,22 @@
 name: AAPSClient unsigned build
 
-# Takes AAPSClient for iPhone straight from nightscout/AndroidAPS, without any changes,
+# Takes AAPSClient for iPhone from nightscout/AndroidAPS, adds the patches of this repository,
 # and keeps it as an unsigned .ipa file. The file is signed later on the user's own computer.
 
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/build.yml']
+    paths: ['.github/workflows/build.yml', 'patches/**']
   workflow_dispatch:
     inputs:
       version:
         description: 'Release tag of nightscout/AndroidAPS'
         default: '4.0.1'
+      variant:
+        description: 'plain builds in under an hour, optimized needs about two'
+        type: choice
+        options: [plain, optimized]
+        default: plain
 
 permissions:
   contents: read
@@ -23,12 +28,9 @@ jobs:
   build:
     runs-on: macos-latest
     timeout-minutes: 180
-    strategy:
-      fail-fast: false
-      matrix:
-        # The last link step needs more memory than the free runner has. "optimized" gives it a
-        # bigger limit, "plain" leaves out the heavy optimization, which needs much less.
-        variant: [optimized, plain]
+    env:
+      # "plain" leaves out the heavy optimization of the last link step.
+      VARIANT: ${{ inputs.variant || 'plain' }}
     steps:
       - name: Get the AAPS source
         uses: actions/checkout@v5
@@ -37,6 +39,23 @@ jobs:
           ref: refs/tags/${{ env.AAPS_VERSION }}
           fetch-depth: 1
           persist-credentials: false
+
+      - name: Get the patches
+        uses: actions/checkout@v5
+        with:
+          path: recipe
+          persist-credentials: false
+
+      # The long Kotlin build comes first in Xcode, so check the Swift code of the patch before it.
+      - name: Apply the patches
+        run: |
+          mv recipe "$RUNNER_TEMP/recipe"
+          for p in "$RUNNER_TEMP"/recipe/patches/*.patch; do
+            echo "$p"
+            git apply --verbose "$p"
+          done
+          plutil -lint ios/app/AAPSClient.xcodeproj/project.pbxproj ios/app/Shared/Info.plist
+          xcrun --sdk iphoneos swiftc -typecheck -target arm64-apple-ios17.0 ios/app/Shared/BackgroundKeepAlive.swift
 
       - name: Set up JDK
         uses: actions/setup-java@v5
@@ -57,7 +76,7 @@ jobs:
             echo "org.gradle.jvmargs=-Xmx12g -XX:+UseParallelGC -Xss4m"
             echo "org.gradle.workers.max=2"
           } >> ~/.gradle/gradle.properties
-          if [ "${{ matrix.variant }}" = plain ]; then
+          if [ "$VARIANT" = plain ]; then
             cat > ~/.gradle/init.d/plain.gradle <<'G'
           allprojects { p ->
             if (p.path == ':ios:shell') {
@@ -112,15 +131,16 @@ jobs:
           for k in CFBundleIdentifier CFBundleShortVersionString CFBundleVersion MinimumOSVersion; do
             echo "$k: $(/usr/libexec/PlistBuddy -c "Print $k" "$app/Info.plist")"
           done
+          /usr/libexec/PlistBuddy -c "Print UIBackgroundModes" "$app/Info.plist" | grep audio
           mkdir -p "$RUNNER_TEMP/ipa/Payload"
           cp -R "$app" "$RUNNER_TEMP/ipa/Payload/"
-          (cd "$RUNNER_TEMP/ipa" && zip -qry "$RUNNER_TEMP/AAPSClient-$AAPS_VERSION-${{ matrix.variant }}-unsigned.ipa" Payload)
+          (cd "$RUNNER_TEMP/ipa" && zip -qry "$RUNNER_TEMP/AAPSClient-$AAPS_VERSION-background-$VARIANT-unsigned.ipa" Payload)
           ls -l "$RUNNER_TEMP"/*.ipa
 
       - name: Keep the .ipa file
         uses: actions/upload-artifact@v4
         with:
-          name: AAPSClient-${{ env.AAPS_VERSION }}-${{ matrix.variant }}-unsigned
+          name: AAPSClient-${{ env.AAPS_VERSION }}-background-${{ env.VARIANT }}-unsigned
           path: ${{ runner.temp }}/*.ipa
           if-no-files-found: error
           retention-days: 30
@@ -129,6 +149,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: build-log-${{ matrix.variant }}
+          name: build-log-${{ env.VARIANT }}
           path: ${{ runner.temp }}/build.log
           retention-days: 7

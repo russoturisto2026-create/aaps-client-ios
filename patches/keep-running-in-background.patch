@@ -1,0 +1,251 @@
+diff --git a/ios/app/AAPSClient.xcodeproj/project.pbxproj b/ios/app/AAPSClient.xcodeproj/project.pbxproj
+index 08bc2b4..8df145a 100644
+--- a/ios/app/AAPSClient.xcodeproj/project.pbxproj
++++ b/ios/app/AAPSClient.xcodeproj/project.pbxproj
+@@ -12,11 +12,13 @@
+ 		AA2000500000000000000 /* AapsShared.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AA1000200000000000000 /* AapsShared.framework */; };
+ 		AA2009800000000000000 /* CrashlyticsCrashReporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1009800000000000000 /* CrashlyticsCrashReporter.swift */; };
+ 		AA2009900000000000000 /* NsSocketBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1009900000000000000 /* NsSocketBridge.swift */; };
++		AA2009A00000000000000 /* BackgroundKeepAlive.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1009A00000000000000 /* BackgroundKeepAlive.swift */; };
+ 		AA3000300000000000000 /* ClientApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000100000000000000 /* ClientApp.swift */; };
+ 		AA3000400000000000000 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AA3000200000000000000 /* Assets.xcassets */; };
+ 		AA3000500000000000000 /* AapsShared.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AA1000200000000000000 /* AapsShared.framework */; };
+ 		AA3009800000000000000 /* CrashlyticsCrashReporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1009800000000000000 /* CrashlyticsCrashReporter.swift */; };
+ 		AA3009900000000000000 /* NsSocketBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1009900000000000000 /* NsSocketBridge.swift */; };
++		AA3009A00000000000000 /* BackgroundKeepAlive.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1009A00000000000000 /* BackgroundKeepAlive.swift */; };
+ 		D32B0F773048851500FAFE85 /* SocketIO in Frameworks */ = {isa = PBXBuildFile; productRef = AA00SP02000000000000001 /* SocketIO */; };
+ 		D32B0F783048851500FAFE85 /* SocketIO in Frameworks */ = {isa = PBXBuildFile; productRef = AA00SP02000000000000002 /* SocketIO */; };
+ 		D32B0F793048851500FAFE85 /* FirebaseCrashlytics in Frameworks */ = {isa = PBXBuildFile; productRef = AA00SP02000000000000003 /* FirebaseCrashlytics */; };
+@@ -31,6 +33,7 @@
+ 		AA1009700000000000000 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "GoogleService-Info.plist"; path = "AAPSClient2/GoogleService-Info.plist"; sourceTree = "<group>"; };
+ 		AA1009800000000000000 /* CrashlyticsCrashReporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CrashlyticsCrashReporter.swift; path = Shared/CrashlyticsCrashReporter.swift; sourceTree = "<group>"; };
+ 		AA1009900000000000000 /* NsSocketBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NsSocketBridge.swift; path = Shared/NsSocketBridge.swift; sourceTree = "<group>"; };
++		AA1009A00000000000000 /* BackgroundKeepAlive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = BackgroundKeepAlive.swift; path = Shared/BackgroundKeepAlive.swift; sourceTree = "<group>"; };
+ 		AA2000100000000000000 /* AAPSClient.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AAPSClient.app; sourceTree = BUILT_PRODUCTS_DIR; };
+ 		AA2000200000000000000 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Assets.xcassets; path = AAPSClient/Assets.xcassets; sourceTree = "<group>"; };
+ 		AA3000100000000000000 /* AAPSClient2.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AAPSClient2.app; sourceTree = BUILT_PRODUCTS_DIR; };
+@@ -69,6 +72,7 @@
+ 				AA1009700000000000000 /* GoogleService-Info.plist */,
+ 				AA1009800000000000000 /* CrashlyticsCrashReporter.swift */,
+ 				AA1009900000000000000 /* NsSocketBridge.swift */,
++				AA1009A00000000000000 /* BackgroundKeepAlive.swift */,
+ 				AA2001200000000000000 /* AAPSClient */,
+ 				AA3001200000000000000 /* AAPSClient2 */,
+ 				AA1000300000000000000 /* Signing.xcconfig */,
+@@ -274,6 +278,7 @@
+ 				AA2000300000000000000 /* ClientApp.swift in Sources */,
+ 				AA2009800000000000000 /* CrashlyticsCrashReporter.swift in Sources */,
+ 				AA2009900000000000000 /* NsSocketBridge.swift in Sources */,
++				AA2009A00000000000000 /* BackgroundKeepAlive.swift in Sources */,
+ 			);
+ 			runOnlyForDeploymentPostprocessing = 0;
+ 		};
+@@ -284,6 +289,7 @@
+ 				AA3000300000000000000 /* ClientApp.swift in Sources */,
+ 				AA3009800000000000000 /* CrashlyticsCrashReporter.swift in Sources */,
+ 				AA3009900000000000000 /* NsSocketBridge.swift in Sources */,
++				AA3009A00000000000000 /* BackgroundKeepAlive.swift in Sources */,
+ 			);
+ 			runOnlyForDeploymentPostprocessing = 0;
+ 		};
+diff --git a/ios/app/Shared/BackgroundKeepAlive.swift b/ios/app/Shared/BackgroundKeepAlive.swift
+new file mode 100644
+index 0000000..5470cc1
+--- /dev/null
++++ b/ios/app/Shared/BackgroundKeepAlive.swift
+@@ -0,0 +1,167 @@
++import AVFoundation
++import UIKit
++
++/// Keeps the app running after the user leaves it, by playing silence.
++///
++/// iOS stops an app a few seconds after it goes to the background, so no glucose arrives and no
++/// alarm can start. An app that plays audio is not stopped. LoopFollow and xDrip4iOS do the same.
++///
++/// The silence mixes with other sounds, so music from another app keeps playing. A phone call can
++/// take the audio away, so the player is started again after that. This does not help when the user
++/// swipes the app away.
++final class BackgroundKeepAlive: NSObject {
++
++    static let shared = BackgroundKeepAlive()
++
++    private static let checkInterval: TimeInterval = 20
++    private static let retryInterval: TimeInterval = 2
++    private static let maxAttempts = 10
++
++    private var player: AVAudioPlayer?
++    private var checkTimer: Timer?
++    private var retry: DispatchWorkItem?
++    private var assertion: UIBackgroundTaskIdentifier = .invalid
++    private var inBackground = false
++
++    /// Call once, on the main thread, when the app starts.
++    func install() {
++        let center = NotificationCenter.default
++        center.addObserver(self, selector: #selector(enteredBackground), name: UIApplication.didEnterBackgroundNotification, object: nil)
++        center.addObserver(self, selector: #selector(enteringForeground), name: UIApplication.willEnterForegroundNotification, object: nil)
++        center.addObserver(self, selector: #selector(audioInterrupted), name: AVAudioSession.interruptionNotification, object: nil)
++        center.addObserver(self, selector: #selector(audioChanged), name: AVAudioSession.routeChangeNotification, object: nil)
++        center.addObserver(self, selector: #selector(audioReset), name: AVAudioSession.mediaServicesWereResetNotification, object: nil)
++    }
++
++    // MARK: - Events
++
++    @objc private func enteredBackground() {
++        inBackground = true
++        start(reason: "background")
++        checkTimer?.invalidate()
++        checkTimer = Timer.scheduledTimer(withTimeInterval: Self.checkInterval, repeats: true) { [weak self] _ in
++            self?.startIfSilent(reason: "check")
++        }
++    }
++
++    /// The audio session stays active, because an alarm may be using it.
++    @objc private func enteringForeground() {
++        inBackground = false
++        checkTimer?.invalidate()
++        checkTimer = nil
++        retry?.cancel()
++        retry = nil
++        player?.stop()
++        player = nil
++        endAssertion()
++    }
++
++    /// Both ends of an interruption start the player again. The end may never be reported, because
++    /// iOS can stop the app before that. `isPlaying` cannot be trusted here.
++    @objc private func audioInterrupted(_ notification: Notification) {
++        DispatchQueue.main.async { self.start(reason: "interruption") }
++    }
++
++    /// Unplugged headphones pause the player without an interruption.
++    @objc private func audioChanged(_ notification: Notification) {
++        DispatchQueue.main.async { self.startIfSilent(reason: "route change") }
++    }
++
++    /// After a reset the old player is dead.
++    @objc private func audioReset(_ notification: Notification) {
++        DispatchQueue.main.async { self.start(reason: "audio reset") }
++    }
++
++    // MARK: - Player
++
++    private func startIfSilent(reason: String) {
++        // A retry on its way already takes care of it.
++        guard retry == nil, player?.isPlaying != true else { return }
++        start(reason: reason)
++    }
++
++    private func start(reason: String) {
++        guard inBackground else { return }
++        retry?.cancel()
++        retry = nil
++        beginAssertion()
++        attempt(1, reason: reason)
++    }
++
++    private func attempt(_ number: Int, reason: String) {
++        do {
++            try play()
++            NSLog("[KeepAlive] playing silence, attempt %ld (%@)", number, reason)
++            endAssertion()
++        } catch {
++            NSLog("[KeepAlive] attempt %ld failed (%@): %@", number, reason, error.localizedDescription)
++            guard number < Self.maxAttempts else {
++                endAssertion()
++                return
++            }
++            let next = DispatchWorkItem { [weak self] in
++                self?.retry = nil
++                self?.attempt(number + 1, reason: reason)
++            }
++            retry = next
++            DispatchQueue.main.asyncAfter(deadline: .now() + Self.retryInterval, execute: next)
++        }
++    }
++
++    private func play() throws {
++        let session = AVAudioSession.sharedInstance()
++        try session.setCategory(.playback, mode: .default, options: .mixWithOthers)
++        try session.setActive(true)
++        let created = try AVAudioPlayer(data: Self.silence)
++        created.numberOfLoops = -1
++        guard created.play() else { throw KeepAliveError.playerDidNotStart }
++        player?.stop()
++        player = created
++    }
++
++    private enum KeepAliveError: Error {
++        case playerDidNotStart
++    }
++
++    // MARK: - Time for the retries
++
++    /// Without the audio iOS gives the app only a few seconds. This asks for about 30.
++    private func beginAssertion() {
++        guard assertion == .invalid else { return }
++        assertion = UIApplication.shared.beginBackgroundTask(withName: "KeepAlive") { [weak self] in
++            self?.endAssertion()
++        }
++    }
++
++    private func endAssertion() {
++        guard assertion != .invalid else { return }
++        UIApplication.shared.endBackgroundTask(assertion)
++        assertion = .invalid
++    }
++
++    // MARK: - Sound
++
++    /// Ten seconds of silence as a WAV file: 8 kHz, mono, 16 bit.
++    private static let silence: Data = {
++        let rate: UInt32 = 8_000
++        let bytes: UInt32 = rate * 2 * 10
++        var wav = Data()
++        func add<T: FixedWidthInteger>(_ value: T) {
++            withUnsafeBytes(of: value.littleEndian) { wav.append(contentsOf: $0) }
++        }
++        wav.append(contentsOf: Array("RIFF".utf8))
++        add(36 + bytes)
++        wav.append(contentsOf: Array("WAVEfmt ".utf8))
++        add(UInt32(16))
++        add(UInt16(1))
++        add(UInt16(1))
++        add(rate)
++        add(rate * 2)
++        add(UInt16(2))
++        add(UInt16(16))
++        wav.append(contentsOf: Array("data".utf8))
++        add(bytes)
++        wav.append(Data(count: Int(bytes)))
++        return wav
++    }()
++}
+diff --git a/ios/app/Shared/ClientApp.swift b/ios/app/Shared/ClientApp.swift
+index 9f0bc0c..56786e8 100644
+--- a/ios/app/Shared/ClientApp.swift
++++ b/ios/app/Shared/ClientApp.swift
+@@ -22,6 +22,7 @@ struct ClientApp: App {
+     /// reporting, not no app.
+     init() {
+         CrashlyticsCrashReporter.start()
++        BackgroundKeepAlive.shared.install()
+     }
+ 
+     var body: some SwiftUI.Scene {
+diff --git a/ios/app/Shared/Info.plist b/ios/app/Shared/Info.plist
+index 438d81c..999127f 100644
+--- a/ios/app/Shared/Info.plist
++++ b/ios/app/Shared/Info.plist
+@@ -22,6 +22,11 @@
+ 	-->
+ 	<key>UIFileSharingEnabled</key>
+ 	<true/>
++	<!-- Lets `BackgroundKeepAlive` keep the app running in the background by playing silence. -->
++	<key>UIBackgroundModes</key>
++	<array>
++		<string>audio</string>
++	</array>
+ 	<!--
+ 	  Required before Core Location may be asked for anything. iOS terminates an app that requests
+ 	  location without a usage description, so this has to exist before IosLastKnownLocation runs -
