@@ -16,4 +16,6 @@ so the app plays silence there.
 
 - It uses more battery.
 - It stops when you swipe the app away. A phone call can stop it too.
+- When the app has stopped, iOS shows a notification about it after 4 to 5 minutes. It needs the
+  notification permission, and it makes no sound on a muted phone.
 - Do not rely on it as your only alarm.

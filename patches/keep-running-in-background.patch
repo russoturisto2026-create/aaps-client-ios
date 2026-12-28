@@ -1,56 +1,124 @@
 diff --git a/ios/app/AAPSClient.xcodeproj/project.pbxproj b/ios/app/AAPSClient.xcodeproj/project.pbxproj
-index 08bc2b4..8df145a 100644
+index 08bc2b4..24805d2 100644
 --- a/ios/app/AAPSClient.xcodeproj/project.pbxproj
 +++ b/ios/app/AAPSClient.xcodeproj/project.pbxproj
-@@ -12,11 +12,13 @@
+@@ -12,11 +12,15 @@
  		AA2000500000000000000 /* AapsShared.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AA1000200000000000000 /* AapsShared.framework */; };
  		AA2009800000000000000 /* CrashlyticsCrashReporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1009800000000000000 /* CrashlyticsCrashReporter.swift */; };
  		AA2009900000000000000 /* NsSocketBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1009900000000000000 /* NsSocketBridge.swift */; };
 +		AA2009A00000000000000 /* BackgroundKeepAlive.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1009A00000000000000 /* BackgroundKeepAlive.swift */; };
++		AA2009B00000000000000 /* AppClosedWarning.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1009B00000000000000 /* AppClosedWarning.swift */; };
  		AA3000300000000000000 /* ClientApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000100000000000000 /* ClientApp.swift */; };
  		AA3000400000000000000 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AA3000200000000000000 /* Assets.xcassets */; };
  		AA3000500000000000000 /* AapsShared.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AA1000200000000000000 /* AapsShared.framework */; };
  		AA3009800000000000000 /* CrashlyticsCrashReporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1009800000000000000 /* CrashlyticsCrashReporter.swift */; };
  		AA3009900000000000000 /* NsSocketBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1009900000000000000 /* NsSocketBridge.swift */; };
 +		AA3009A00000000000000 /* BackgroundKeepAlive.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1009A00000000000000 /* BackgroundKeepAlive.swift */; };
++		AA3009B00000000000000 /* AppClosedWarning.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1009B00000000000000 /* AppClosedWarning.swift */; };
  		D32B0F773048851500FAFE85 /* SocketIO in Frameworks */ = {isa = PBXBuildFile; productRef = AA00SP02000000000000001 /* SocketIO */; };
  		D32B0F783048851500FAFE85 /* SocketIO in Frameworks */ = {isa = PBXBuildFile; productRef = AA00SP02000000000000002 /* SocketIO */; };
  		D32B0F793048851500FAFE85 /* FirebaseCrashlytics in Frameworks */ = {isa = PBXBuildFile; productRef = AA00SP02000000000000003 /* FirebaseCrashlytics */; };
-@@ -31,6 +33,7 @@
+@@ -31,6 +35,8 @@
  		AA1009700000000000000 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "GoogleService-Info.plist"; path = "AAPSClient2/GoogleService-Info.plist"; sourceTree = "<group>"; };
  		AA1009800000000000000 /* CrashlyticsCrashReporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CrashlyticsCrashReporter.swift; path = Shared/CrashlyticsCrashReporter.swift; sourceTree = "<group>"; };
  		AA1009900000000000000 /* NsSocketBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NsSocketBridge.swift; path = Shared/NsSocketBridge.swift; sourceTree = "<group>"; };
 +		AA1009A00000000000000 /* BackgroundKeepAlive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = BackgroundKeepAlive.swift; path = Shared/BackgroundKeepAlive.swift; sourceTree = "<group>"; };
++		AA1009B00000000000000 /* AppClosedWarning.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppClosedWarning.swift; path = Shared/AppClosedWarning.swift; sourceTree = "<group>"; };
  		AA2000100000000000000 /* AAPSClient.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AAPSClient.app; sourceTree = BUILT_PRODUCTS_DIR; };
  		AA2000200000000000000 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Assets.xcassets; path = AAPSClient/Assets.xcassets; sourceTree = "<group>"; };
  		AA3000100000000000000 /* AAPSClient2.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AAPSClient2.app; sourceTree = BUILT_PRODUCTS_DIR; };
-@@ -69,6 +72,7 @@
+@@ -69,6 +75,8 @@
  				AA1009700000000000000 /* GoogleService-Info.plist */,
  				AA1009800000000000000 /* CrashlyticsCrashReporter.swift */,
  				AA1009900000000000000 /* NsSocketBridge.swift */,
 +				AA1009A00000000000000 /* BackgroundKeepAlive.swift */,
++				AA1009B00000000000000 /* AppClosedWarning.swift */,
  				AA2001200000000000000 /* AAPSClient */,
  				AA3001200000000000000 /* AAPSClient2 */,
  				AA1000300000000000000 /* Signing.xcconfig */,
-@@ -274,6 +278,7 @@
+@@ -274,6 +282,8 @@
  				AA2000300000000000000 /* ClientApp.swift in Sources */,
  				AA2009800000000000000 /* CrashlyticsCrashReporter.swift in Sources */,
  				AA2009900000000000000 /* NsSocketBridge.swift in Sources */,
 +				AA2009A00000000000000 /* BackgroundKeepAlive.swift in Sources */,
++				AA2009B00000000000000 /* AppClosedWarning.swift in Sources */,
  			);
  			runOnlyForDeploymentPostprocessing = 0;
  		};
-@@ -284,6 +289,7 @@
+@@ -284,6 +294,8 @@
  				AA3000300000000000000 /* ClientApp.swift in Sources */,
  				AA3009800000000000000 /* CrashlyticsCrashReporter.swift in Sources */,
  				AA3009900000000000000 /* NsSocketBridge.swift in Sources */,
 +				AA3009A00000000000000 /* BackgroundKeepAlive.swift in Sources */,
++				AA3009B00000000000000 /* AppClosedWarning.swift in Sources */,
  			);
  			runOnlyForDeploymentPostprocessing = 0;
  		};
+diff --git a/ios/app/Shared/AppClosedWarning.swift b/ios/app/Shared/AppClosedWarning.swift
+new file mode 100644
+index 0000000..a3bd7c7
+--- /dev/null
++++ b/ios/app/Shared/AppClosedWarning.swift
+@@ -0,0 +1,56 @@
++import Foundation
++import UserNotifications
++
++/// Tells the user that the app does not run any more.
++///
++/// iOS stops an app completely when the user swipes it away, and then no glucose and no alarm
++/// arrives. A stopped app cannot say so itself. So the running app keeps one notification waiting in
++/// iOS and moves it forward every minute. When the app stops, nothing moves it, and iOS shows it.
++///
++/// It is a normal notification: a muted phone makes no sound. It needs the notification permission,
++/// which AAPS asks for when it posts its first notification.
++final class AppClosedWarning {
++
++    static let shared = AppClosedWarning()
++
++    private static let identifier = "app-closed-warning"
++    private static let moveInterval: TimeInterval = 60
++    private static let delay: TimeInterval = 5 * 60
++
++    private var timer: Timer?
++
++    /// Call once, on the main thread, when the app starts.
++    func install() {
++        guard timer == nil else { return }
++        moveForward()
++        let created = Timer(timeInterval: Self.moveInterval, repeats: true) { [weak self] _ in
++            self?.moveForward()
++        }
++        // The common mode keeps the timer running while the user scrolls.
++        RunLoop.main.add(created, forMode: .common)
++        timer = created
++    }
++
++    private func moveForward() {
++        let center = UNUserNotificationCenter.current()
++        // The app runs, so a warning that is already on the screen is not true any more.
++        center.removeDeliveredNotifications(withIdentifiers: [Self.identifier])
++        // The same identifier replaces the waiting notification.
++        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: Self.delay, repeats: false)
++        center.add(UNNotificationRequest(identifier: Self.identifier, content: Self.content(), trigger: trigger)) { error in
++            if let error { NSLog("[AppClosed] cannot set the warning: %@", error.localizedDescription) }
++        }
++    }
++
++    private static func content() -> UNNotificationContent {
++        let name = Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? "AAPSClient"
++        let russian = Locale.preferredLanguages.first?.hasPrefix("ru") == true
++        let content = UNMutableNotificationContent()
++        content.title = String(format: russian ? "%@ не работает" : "%@ is not running", name)
++        content.body = russian
++            ? "Сахара и тревоги не приходят. Откройте приложение."
++            : "Glucose and alarms do not arrive. Open the app."
++        content.sound = .default
++        return content
++    }
++}
 diff --git a/ios/app/Shared/BackgroundKeepAlive.swift b/ios/app/Shared/BackgroundKeepAlive.swift
 new file mode 100644
-index 0000000..5470cc1
+index 0000000..4c349ad
 --- /dev/null
 +++ b/ios/app/Shared/BackgroundKeepAlive.swift
 @@ -0,0 +1,167 @@
@@ -222,14 +290,15 @@ index 0000000..5470cc1
 +    }()
 +}
 diff --git a/ios/app/Shared/ClientApp.swift b/ios/app/Shared/ClientApp.swift
-index 9f0bc0c..56786e8 100644
+index 9f0bc0c..717740d 100644
 --- a/ios/app/Shared/ClientApp.swift
 +++ b/ios/app/Shared/ClientApp.swift
-@@ -22,6 +22,7 @@ struct ClientApp: App {
+@@ -22,6 +22,8 @@ struct ClientApp: App {
      /// reporting, not no app.
      init() {
          CrashlyticsCrashReporter.start()
 +        BackgroundKeepAlive.shared.install()
++        AppClosedWarning.shared.install()
      }
  
      var body: some SwiftUI.Scene {
